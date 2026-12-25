@@ -7,6 +7,7 @@ BSM ──(alle 2 Stunden)──▶ Supabase (Abgleich in der Datenbank) ──�
 ```
 
 - Die Spieldaten kommen aus der öffentlichen Spielliste von BSM. Ein API-Key ist nicht nötig.
+- Geladen werden das laufende und das folgende Jahr, frühestens die Saison 2027. Ältere Saisons sind bewusst nicht enthalten.
 - Der Abgleich läuft **direkt in Supabase** (`pg_cron`), nicht in GitHub Actions. Es gibt deshalb keine GitHub Secrets und keinen Supabase Secret Key außerhalb von Supabase.
 - Der Browser spricht nur mit der eigenen App, nie mit BSM oder Nominatim. Nur die Kartenkacheln kommen direkt von OpenStreetMap.
 
@@ -22,6 +23,7 @@ Alles geht im Browser. Supabase und Vercel sind für dieses Repo schon eingerich
    2. `20261225205327_schedule_ump_map_jobs.sql`
    3. `20261225205343_geocode_keep_progress_on_error.sql`
    4. `20261225215045_skip_placeholder_addresses.sql`
+   5. `20261225215358_start_with_season_2027.sql`
 3. Ersten Abgleich starten (dauert etwa 20 Sekunden):
    ```sql
    select private.sync_all();

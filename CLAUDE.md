@@ -10,6 +10,7 @@ Karte der deutschen Baseball- und Softballspiele. Oberfläche, Doku und Commits 
 - **Datenschutz:** Von Umpires nur Vorname, erster Buchstabe des Nachnamens und Lizenzstufe. Nie volle Nachnamen, Lizenznummern oder Scorer speichern, loggen oder einchecken. Testdaten haben erfundene Namen. Keine echten BSM-Antworten ins Repo.
 - **Schlüssel:** Der Supabase Secret Key gehört weder ins Repo noch nach Vercel. Die App liest nur mit dem Publishable Key.
 - **Der Abgleich läuft in der Datenbank** (`private.sync_season`, `private.geocode_pending`, `pg_cron`), nicht in GitHub Actions. Keinen zweiten Abgleich daneben bauen.
+- **Saisons:** Laufendes und folgendes Jahr, frühestens 2027 (`private.seasons_to_sync`). 2026 ist auf Wunsch nicht in der Datenbank.
 - **Schutz:** Unter 70 % der bisherigen Spiele einer Saison wird nichts gelöscht und der Lauf gilt als Fehler. `geo_source = 'manual'` nie überschreiben. Nominatim höchstens 1 Anfrage pro Sekunde und nie aus dem Browser.
 - **Migrationen:** Bestehende Dateien in `supabase/migrations/` nie ändern, sie sind schon ausgeführt. Änderungen kommen als neue Datei und werden mit gleichem Namen in Supabase angewendet (Projekt `rltajkzemzazomxcsjyq`). Das Projekt `Umpire_MAP_DB` nicht anfassen.
 - Supabase schneidet Abfragen bei 1.000 Zeilen still ab. Deshalb liefern `get_match_days` und `get_matches` je einen JSON-Wert.

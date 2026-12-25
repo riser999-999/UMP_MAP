@@ -144,17 +144,27 @@ describe("Schutz vor Datenverlust", () => {
   });
 });
 
-test("sync_all lädt laufendes und folgendes Jahr, ein leeres Folgejahr ist kein Fehler", async () => {
-  await respond(db, season(3));
-  await respond(db, []);
+test.each([
+  ["2026-12-25", [2027]], // Saison 2026 wird nicht übernommen
+  ["2027-01-01", [2027, 2028]],
+  ["2028-06-01", [2028, 2029]],
+])("lädt am %s die Saisons %j", async (today, seasons) => {
+  const found = await rows<{ s: number }>(db, "select private.seasons_to_sync($1) as s", [today]);
+  expect(found.map((r) => r.s)).toEqual(seasons);
+});
+
+test("sync_all lädt alle vorgesehenen Saisons, eine leere ist kein Fehler", async () => {
+  const seasons = (
+    await rows<{ s: number }>(db, "select private.seasons_to_sync((now() at time zone 'Europe/Berlin')::date) as s")
+  ).map((r) => r.s);
+  for (let i = 0; i < seasons.length; i++) await respond(db, []);
   await db.exec("select private.sync_all()");
-  const year = await value<number>(db, "select extract(year from now() at time zone 'Europe/Berlin')::int");
-  expect(await rows(db, "select season, ok, match_count from private.sync_runs order by id")).toEqual([
-    { season: year, ok: true, match_count: 3 },
-    { season: year + 1, ok: true, match_count: 0 },
-  ]);
-  expect(await rows(db, "select season from sync_status")).toEqual([{ season: year }]);
+  expect(await rows(db, "select season, ok, match_count from private.sync_runs order by id")).toEqual(
+    seasons.map((season) => ({ season, ok: true, match_count: 0 })),
+  );
+  expect(await rows(db, "select season from sync_status")).toEqual([]);
   const urls = (await rows<{ url: string }>(db, "select url from test.requests")).map((r) => r.url);
+  expect(urls).toHaveLength(seasons.length);
   for (const url of urls) {
     expect(url).toContain("compact=true");
     expect(url).not.toMatch(/key/i);

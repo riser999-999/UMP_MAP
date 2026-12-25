@@ -21,6 +21,7 @@ Alles geht im Browser. Supabase und Vercel sind für dieses Repo schon eingerich
    1. `20261225205227_init_ump_map_schema.sql`
    2. `20261225205327_schedule_ump_map_jobs.sql`
    3. `20261225205343_geocode_keep_progress_on_error.sql`
+   4. `20261225215045_skip_placeholder_addresses.sql`
 3. Ersten Abgleich starten (dauert etwa 20 Sekunden):
    ```sql
    select private.sync_all();

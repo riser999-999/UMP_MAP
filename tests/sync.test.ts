@@ -221,6 +221,12 @@ describe("Geokodierung", () => {
     expect(await geocode()).toBe(1);
   });
 
+  test("fragt Platzhalter-Adressen aus BSM nicht ab", async () => {
+    await db.exec("update fields set street = 'n/a', postal_code = '12345', city = 'n/a'");
+    expect(await geocode()).toBe(0);
+    expect(await requests()).toBe(0);
+  });
+
   test("lässt den Platz bei einer Störung offen", async () => {
     await respond(db, "Too many requests", 429);
     expect(await geocode()).toBe(0);

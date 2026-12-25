@@ -1,0 +1,15 @@
+/node_modules
+/.next/
+/out/
+/coverage
+.DS_Store
+*.pem
+npm-debug.log*
+
+# Zugangsdaten nie einchecken, nur die Vorlage ohne echte Werte
+.env*
+!.env.example
+
+.vercel
+*.tsbuildinfo
+next-env.d.ts
